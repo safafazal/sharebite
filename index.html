@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#702B40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ShareBite">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShareBite app prototype</title>
+<meta name="description" content="A clickable mobile app prototype for ShareBite, a food donation matching app that connects restaurants and bakeries with verified NGOs and volunteers. Plum and blush design. HCI semester project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EFE6E8,#160C10);--ink:light-dark(#1D1015,#F5EAEC);--mu:light-dark(#6E5A61,#C9B3B9);--ln:light-dark(#E9D3D7,#3A2229);--card:light-dark(#FFFFFF,#24141A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;padding:32px 16px 48px}
+.panel{flex:1 1 300px;max-width:400px;display:flex;flex-direction:column;gap:18px}
+.panel h1{font:600 44px/1.05 Fraunces,Georgia,serif;margin:0}
+.panel h3{margin:0 0 8px;font-size:15px}
+.panel p{margin:0;color:var(--mu)}
+.pb{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px}
+.jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.jump button,.prole button,.pbtn{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:transparent;cursor:pointer;font-size:14px;text-align:left;padding:6px 10px}
+.jump button.on,.prole button.on{background:#702B40;color:#fff;border-color:#702B40}
+.prole{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.prole button{text-align:center}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.steps li.done{color:var(--mu);text-decoration:line-through}
+.clock{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clock b{font:600 22px Fraunces,Georgia,serif}
+.app{--f:#702B40;--fd:#421B29;--hl:#A64C61;--s:#F1DDE0;--bd:#E9D3D7;--iv:#FBF6F7;--ch:#1D1015;--mut:#6E5A61;--bad:#C2362B;--wt:#A3391D;--wbg:#FFE3DA;--ok:#1E7A4A;--okbg:#E4F4EA;color-scheme:light;width:393px;max-width:100%;height:852px;background:var(--iv);color:var(--ch);border-radius:52px;overflow:hidden;position:relative;box-shadow:0 0 0 11px #421B29,0 30px 70px rgba(29,16,21,.3);font-size:calc(15px*var(--sc,1));line-height:1.45;flex:none;margin:11px}
+body.shot .app{border-radius:0;box-shadow:none;margin:0}
+body.shot .panel{display:none}
+body.shot .wrap{padding:0;display:block}
+#view{position:absolute;inset:0}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.hd{padding:54px 20px 10px;display:flex;align-items:center;gap:12px}
+.hd h2{margin:0;font:600 1.3em/1.2 Fraunces,Georgia,serif;flex:1}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(29,16,21,.12);position:relative;flex:none;color:var(--ch)}
+.bd{flex:1;overflow-y:auto;padding:4px 20px 96px;display:flex;flex-direction:column;gap:16px}
+.bd.top{padding-top:56px}
+.bd>*{flex-shrink:0}
+.ft{padding:12px 20px 30px;background:var(--iv);border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;background:#fff;border-top:1px solid var(--bd);padding:6px 8px 24px}
+.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.73em;color:var(--mut);min-height:50px;cursor:pointer;position:relative;border-radius:12px}
+.tabs button.on{color:var(--f);font-weight:700}
+.tabs .n{position:absolute;top:0;left:54%;background:var(--bad);color:#fff;border-radius:9px;font-size:11px;line-height:17px;padding:0 5px;font-weight:700}
+.tabs .mid span:first-child{width:46px;height:46px;border-radius:50%;background:var(--f);color:#fff;display:grid;place-items:center;margin-top:-18px;box-shadow:0 6px 14px rgba(112,43,64,.35)}
+h1.t{font:600 1.85em/1.1 Fraunces,Georgia,serif;margin:0}
+h3.h{font:600 1.05em/1.3 Inter,sans-serif;margin:0}
+.k{color:var(--mut);font-size:.87em;margin:0}
+p{margin:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:14px;border:0;background:var(--f);color:#fff;font-weight:600;width:100%;cursor:pointer;text-decoration:none;font-size:1em;text-align:center}
+.btn:active{background:var(--fd)}
+.btn.sec{background:#fff;color:var(--f);box-shadow:inset 0 0 0 1.5px var(--f)}
+.btn.sec:active{background:var(--s)}
+.btn.lt{background:#fff;color:var(--f)}
+.btn.lt:active{background:var(--s)}
+.btn.tx{background:none;color:var(--hl);min-height:44px;width:auto;padding:0 8px}
+.btn.warn{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.btn.sm{min-height:44px;width:auto;font-size:.9em;padding:0 14px;border-radius:12px}
+.btn:disabled{background:#EADFE1;color:var(--mut);box-shadow:none;cursor:not-allowed}
+.app :focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.card{background:#fff;border-radius:18px;padding:14px;border:1px solid var(--bd);box-shadow:0 6px 18px rgba(112,43,64,.05);display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:.74em;font-weight:700;white-space:nowrap}
+.p-available,.p-reserved,.p-delivered{background:var(--okbg);color:var(--ok)}.p-scheduled,.p-accepted,.p-picked,.p-match{background:var(--s);color:var(--f)}.p-expired,.p-warn{background:var(--wbg);color:var(--wt)}
+.food{display:flex;flex-direction:row;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}
+.art{width:84px;height:74px;border-radius:12px;overflow:hidden;flex:none}
+.art svg,.art img{display:block;width:100%;height:100%;object-fit:cover}
+.fi{flex:1;display:flex;flex-direction:column;gap:3px}
+.fi b{font-size:1em}
+.meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.8em;color:var(--mut)}
+.meta span{display:inline-flex;align-items:center;gap:4px}
+.cd{color:var(--wt);background:var(--wbg);font-weight:700;border-radius:6px;padding:0 6px}
+.vf{display:inline-flex;align-items:center;gap:3px;color:var(--f);font-size:.8em;font-weight:700}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label,.lbl{font-weight:600;font-size:.88em}
+.f input,.f select,.f textarea{min-height:48px;border-radius:12px;border:1.5px solid #D9BEC4;background:#fff;padding:10px 12px;font-size:16px;width:100%}
+.f select{appearance:none;-webkit-appearance:none;padding-right:44px}
+.f textarea{min-height:72px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--hl);outline:none;box-shadow:0 0 0 3px rgba(166,76,97,.22)}
+.err{color:var(--bad);font-size:.8em;display:flex;gap:4px;align-items:flex-start;font-weight:600}
+.f.bad input,.f.bad select{border-color:var(--bad)}
+.hint{font-size:.8em;color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:0 20px 2px;scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid var(--bd);background:var(--s);color:var(--f);cursor:pointer;font-size:.86em;font-weight:600;flex:none;white-space:nowrap}
+.chip.on{background:var(--f);border-color:var(--f);color:#fff}
+.seg{display:flex;background:var(--s);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;background:none;border-radius:9px;cursor:pointer;font-weight:500;font-size:.84em;padding:0 6px;color:var(--ch)}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(29,16,21,.14);color:var(--f);font-weight:700}
+.ov{position:absolute;inset:0;background:rgba(29,16,21,.5);display:flex;align-items:flex-end;z-index:5}
+.ov.c{align-items:center;padding:24px}
+.sheet{background:var(--iv);width:100%;border-radius:26px 26px 0 0;padding:10px 20px 34px;max-height:86%;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.dlg{background:#fff;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px;width:100%}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 4px}
+#toast{position:absolute;left:16px;right:16px;bottom:104px;background:#1D1015;color:#fff;padding:12px 14px;border-radius:14px;z-index:9;display:none;gap:10px;align-items:center;font-size:.9em;box-shadow:0 10px 24px rgba(29,16,21,.3)}
+#toast.on{display:flex}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding-bottom:14px;position:relative}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--bd)}
+.tl li.d:not(:last-child)::before{background:var(--f)}
+.tl i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--s);color:var(--f);font-style:normal;font-weight:700}
+.tl li.d i{background:var(--f);color:#fff}
+.tl li.c i{background:var(--hl);color:#fff}
+.tl li.c b{color:var(--ch)}
+.tl small{display:block;color:var(--mut);font-size:.8em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.stats b{font:600 1.15em Fraunces,Georgia,serif}
+.stats span{font-size:.75em;color:var(--mut)}
+.banner{background:var(--s);color:var(--f);border-radius:14px;padding:10px 12px;font-size:.85em;display:flex;gap:8px;align-items:flex-start}
+.banner.ok{background:var(--okbg);color:var(--ok)}
+.banner.no{background:#FCE7E5;color:var(--bad)}
+.empty{text-align:center;padding:24px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--mut)}
+.empty .ei{width:64px;height:64px;border-radius:50%;background:var(--s);color:var(--f);display:grid;place-items:center}
+.empty b{color:var(--ch)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{min-height:48px;border-radius:12px;border:1.5px solid var(--bd);background:#fff;cursor:pointer;font-weight:600;font-size:.9em}
+.slot.on{background:var(--f);color:#fff;border-color:var(--f)}
+.slot:disabled{background:#F2ECED;color:#9C8D92;border-color:#F2ECED;cursor:not-allowed}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;border:1.5px solid var(--bd);cursor:pointer;min-height:60px;width:100%;text-align:left}
+.opt.on{border-color:var(--f);background:#F7EAEC}
+.av{width:44px;height:44px;border-radius:50%;background:var(--s);color:var(--f);display:grid;place-items:center;font-weight:700;flex:none;font-size:.9em}
+.hero{background:var(--f);color:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.hero h3{font:600 1.35em/1.15 Fraunces,Georgia,serif;margin:0}
+.hero p{color:#F1DDE0;font-size:.9em}
+.hero .btn{background:#fff;color:var(--f)}
+.hero .btn:active{background:var(--s)}
+.hero .btn.tx{background:none;color:#fff;text-decoration:underline;padding:0;min-height:44px;justify-content:flex-start}
+.sw{appearance:none;width:52px;height:32px;border-radius:16px;background:#CDB8BD;position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(29,16,21,.25)}
+.sw:checked{background:var(--f)}.sw:checked::after{left:23px}
+.li{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--bd);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer}
+.li:last-child{border-bottom:0}
+.splash{background:var(--f);color:#fff;justify-content:space-between;padding:120px 28px 44px;align-items:stretch}
+.splash h1{font:600 3em/1 Fraunces,Georgia,serif;margin:18px 0 8px}
+.splash p{color:#F1DDE0;font-size:1.05em}
+.big{height:250px;border-radius:24px;overflow:hidden}
+.big svg,.big img{width:100%;height:100%;display:block;object-fit:cover}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--bd)}
+.dots i.on{width:22px;background:var(--f)}
+.scan{background:var(--fd);border-radius:22px;height:290px;display:grid;place-items:center;position:relative;color:#F1DDE0}
+.scan .fr{width:190px;height:190px;border-radius:18px;box-shadow:0 0 0 3px var(--hl)}
+.scan p{position:absolute;bottom:14px;font-size:.85em}
+.qrb{display:grid;place-items:center;background:#fff;border:1px solid var(--bd);border-radius:22px;padding:20px;gap:10px}
+.code{font:600 1.6em Fraunces,Georgia,serif;letter-spacing:.12em}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:.75em;color:var(--mut)}
+.bars i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#D28B96}
+.bars div.now i{background:var(--f)}
+.bars b{color:var(--ch);font-size:1.1em}
+.prog{height:10px;border-radius:5px;background:var(--s);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--f);border-radius:5px}
+.big-n{font:600 3em/1 Fraunces,Georgia,serif;color:var(--f)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--hl)}
+.note{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);width:100%;background:none;border-top:0;border-left:0;border-right:0;text-align:left;cursor:pointer}
+.note .u{width:10px;height:10px;border-radius:50%;background:var(--hl);flex:none;margin-top:6px}
+.note .r{width:10px;flex:none}
+.ni{width:40px;height:40px;border-radius:12px;background:var(--s);color:var(--f);display:grid;place-items:center;flex:none}
+.file{display:flex;align-items:center;gap:10px;border:1.5px dashed #D9BEC4;border-radius:14px;padding:12px;background:#fff;cursor:pointer;min-height:56px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:.86em;cursor:pointer}
+.ck{min-height:44px}
+.ib.eye{position:absolute;right:2px;top:2px;box-shadow:none;background:none;color:var(--mut)}
+.selw{position:relative}.selw svg{position:absolute;right:14px;top:14px;transform:rotate(90deg);pointer-events:none;color:var(--mut)}
+.ck input{width:22px;height:22px;accent-color:var(--f);flex:none;margin:1px 0 0}
+.role{display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:16px;border:2px solid var(--bd);cursor:pointer;text-align:left;width:100%}
+.role.on{border-color:var(--f);background:#F7EAEC}
+.role .ni{width:52px;height:52px;border-radius:16px}
+input[type=range]{width:100%;accent-color:var(--f);min-height:44px}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+@media print{@page{size:A4 landscape;margin:10mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0;gap:24px;flex-wrap:nowrap;zoom:.78}.pb:has(.jump){display:none}.panel{gap:10px}}
+@media (max-width:520px){.wrap{display:block!important;padding:0!important}.app{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;box-shadow:none!important;margin:0!important}.panel{max-width:none!important;padding:20px 16px 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="app" id="app" role="application" aria-label="ShareBite app"><div id="view"></div><div id="toast" role="status" aria-live="polite"></div></div>
+<aside class="panel" id="panel" aria-label="Demo controls"></aside>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',chart:'<path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6 3 8 3 8H3s3-2 3-8M10 21a2 2 0 0 0 4 0"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',back:'<path d="M15 18l-6-6 6-6"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 1 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',check:'<path d="M5 12l5 5 9-10"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M10 9H8M14 5h2l1 4"/>',qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 18h4v3"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15z"/><path d="M5 19l8-8"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',out:'<path d="M15 12H3M7 8l-4 4 4 4M13 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6"/>',chev:'<path d="M9 6l6 6-6 6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',text:'<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const ART={
+bread:'<rect width="120" height="90" fill="#F1EDE8"/><ellipse cx="60" cy="70" rx="44" ry="7" fill="#DCD6CF"/><path d="M18 64Q16 30 60 28Q104 30 102 64Z" fill="#C98A4B"/><path d="M22 60Q24 36 60 33" stroke="#E7B47B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M42 38l7 12M58 34l7 13M74 37l7 12" stroke="#8C5528" stroke-width="3.5" stroke-linecap="round"/>',
+sandwich:'<rect width="120" height="90" fill="#F1EDE8"/><ellipse cx="60" cy="74" rx="42" ry="6" fill="#DCD6CF"/><path d="M18 70L60 22L102 70Z" fill="#E2B57A"/><path d="M24 64H96" stroke="#6F9A5C" stroke-width="7" stroke-linecap="round"/><path d="M30 57H90" stroke="#D65F3A" stroke-width="5" stroke-linecap="round"/><path d="M36 51H84" stroke="#F0C44C" stroke-width="5" stroke-linecap="round"/><path d="M38 46L60 20L82 46Z" fill="#F1D3A0"/>',
+bowl:'<rect width="120" height="90" fill="#F1DDE0"/><ellipse cx="60" cy="76" rx="40" ry="6" fill="#E6CFD3"/><path d="M26 46Q60 16 94 46Z" fill="#FBF6EA"/><ellipse cx="72" cy="40" rx="14" ry="6" fill="#E3A04B"/><path d="M20 46H100Q96 76 60 76Q24 76 20 46Z" fill="#702B40"/><path d="M28 52Q60 58 92 52" stroke="#8A3A52" stroke-width="3" fill="none"/>',
+fruit:'<rect width="120" height="90" fill="#F1EDE8"/><ellipse cx="60" cy="78" rx="30" ry="5" fill="#DCD6CF"/><circle cx="48" cy="38" r="11" fill="#E6743C"/><circle cx="66" cy="34" r="10" fill="#C2362B"/><circle cx="76" cy="44" r="9" fill="#7FA153"/><circle cx="57" cy="46" r="8" fill="#F2C14E"/><path d="M34 44H86L80 78H40Z" fill="#FFFFFF" opacity=".85"/><path d="M34 44H86" stroke="#702B40" stroke-width="3"/>',
+pot:'<rect width="120" height="90" fill="#F1DDE0"/><ellipse cx="60" cy="78" rx="40" ry="6" fill="#E6CFD3"/><path d="M28 38Q60 22 92 38Z" fill="#E7B04E"/><circle cx="50" cy="32" r="3" fill="#C2362B"/><circle cx="68" cy="30" r="3" fill="#6F9A5C"/><path d="M24 38H96V66Q96 78 60 78Q24 78 24 66Z" fill="#8C8F8A"/><path d="M24 44H96" stroke="#A7AAA4" stroke-width="3"/><path d="M14 46h10M96 46h10" stroke="#6C6F6A" stroke-width="5" stroke-linecap="round"/>'};
+const art=(k,ph)=>ph?`<img src="${ph}" alt="">`:`<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k]||ART.bread}</svg>`;
+const logo=(s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23.25" fill="#FFFFFF" stroke="#E9D3D7" stroke-width="1.5"/><path d="M24 22c-1-5-4-8-9-8 0 5 4 8 9 8z" fill="#F1DDE0" stroke="#D28B96" stroke-width=".8"/><path d="M24 22c0-7 5-11 11-11 0 7-5 11-11 11z" fill="#A64C61"/><path d="M10 25h28a14 14 0 0 1-28 0z" fill="#702B40"/></svg>`;
+const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const toMin=s=>{const[h,m]=String(s||'0:0').split(':').map(Number);return h*60+m};
+const t12=m=>{const nx=m>=1440;m=((m%1440)+1440)%1440;let h=Math.floor(m/60);const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m%60).padStart(2,'0')} ${ap}${nx?' tomorrow':''}`};
+const dur=m=>m<=0?'Past safe time':m<60?`${m} min left`:`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''} left`;
+const CAP={room:120,hot:240,fridge:1440};
+const FX0={dist:5,qty:0,before:0},fxCount=f=>(f.dist!==5)+(f.qty!==0)+(f.before!==0);
+const VTXT={donor:'Upload your food business licence or registration so NGOs know the food comes from a real kitchen.',ngo:'Upload your organisation’s registration certificate so donors know food reaches real communities.',volunteer:'Upload a photo of your CNIC or student ID.'};
+const DISCARD={t:'Discard this donation?',d:'Your details won’t be saved.',yl:'Discard',nl:'Keep editing',danger:true,keep:true,act:'discard'};
+const STORE={room:'Room temperature',hot:'Hot-held (above 60 °C)',fridge:'Refrigerated (below 5 °C)'};
+const SHORT={room:'Room temp',hot:'Hot-held',fridge:'Refrigerated'};
+const CATS=['Bakery','Cooked meal','Fruit & veg','Packaged'];
+const UNITS={pieces:1,servings:1,kg:4,trays:10};
+const NGOS=[{id:'hope',name:'Hope Table Welfare Trust',area:'Township',d:2.1,need:50,rel:.96,ver:true},{id:'pantry',name:"Neighbours' Pantry Network",area:'Model Town',d:1.4,need:20,rel:.88,ver:true},{id:'bright',name:'Bright Plate Community Kitchen',area:'Johar Town',d:4.8,need:120,rel:.9,ver:true},{id:'river',name:'Riverside Shelter Home',area:'Shahdara',d:7.9,need:60,rel:.8,ver:false}];
+const ngoN=id=>(NGOS.find(n=>n.id===id)||{}).name||'';
+const VOLS=[{id:'hamza',name:'Hamza Ali',d:1.2,trips:12},{id:'sara',name:'Sara Imran',d:3.0,trips:7}];
+const volN=id=>id==='self'?'Hope Table staff':(VOLS.find(v=>v.id===id)||{}).name||'Not assigned';
+const ME={donor:{name:'Usman Tariq',first:'Usman',org:'Crumb & Co. Bakery',ini:'UT',email:'usman@crumbco.demo'},ngo:{name:'Nadia Akram',first:'Nadia',org:'Hope Table Welfare Trust',ini:'NA',email:'nadia@hopetable.demo'},volunteer:{name:'Hamza Ali',first:'Hamza',org:'Volunteer, Johar Town',ini:'HA',email:'hamza@volunteer.demo'}};
+const HOME={donor:'donor-home',ngo:'ngo-home',volunteer:'volunteer-home'};
+const NOW0=20*60+45, CODE='482913', WK=['Nov 30','Dec 7','Dec 14','Dec 21'];
+const seedItems=()=>[
+{id:'e1',name:'Daal chawal',cat:'Cooked meal',qty:15,unit:'kg',meals:60,kg:15,donor:'Tandoor House',area:'Gulberg II',d:3.4,storage:'hot',prep:1170,until:1380,status:'available',art:'bowl',today:true,note:'Packed in 3 steel pots. Please bring your own containers.',ts:{posted:1180},offered:[]},
+{id:'e2',name:'Fresh fruit cups',cat:'Fruit & veg',qty:25,unit:'pieces',meals:25,kg:5,donor:'Green Leaf Café',area:'MM Alam Road',d:1.2,storage:'fridge',prep:1020,until:2040,status:'available',art:'fruit',today:true,note:'Sealed cups in a cool box. Keep refrigerated.',ts:{posted:1210},offered:[]},
+{id:'e3',name:'Vegetable biryani',cat:'Cooked meal',qty:10,unit:'kg',meals:40,kg:10,donor:'Spice Route Kitchen',area:'Garden Town',d:2.9,storage:'hot',prep:1215,until:1410,status:'scheduled',ngo:'bright',vol:null,slot:1320,art:'pot',today:true,note:'Two large pots, hot-held.',ts:{posted:1220,reserved:1225,scheduled:1230},offered:[]},
+{id:'e4',name:'Assorted buns',cat:'Bakery',qty:30,unit:'pieces',meals:30,kg:3,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:'room',prep:1080,until:1200,status:'expired',art:'bread',today:true,date:'Today',wk:3,ts:{posted:1090},offered:[]},
+{id:'h1',name:'Chicken sandwiches',cat:'Bakery',qty:25,unit:'pieces',meals:25,kg:4,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:'room',status:'delivered',ngo:'hope',vol:'hamza',date:'Dec 18',wk:2,art:'sandwich',ts:{}},
+{id:'h2',name:'Cupcakes',cat:'Bakery',qty:36,unit:'pieces',meals:36,kg:3,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:'room',status:'delivered',ngo:'pantry',vol:'sara',date:'Dec 16',wk:2,art:'bread',ts:{}},
+{id:'h3',name:'Chicken patties',cat:'Bakery',qty:30,unit:'pieces',meals:30,kg:4,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:'room',status:'delivered',ngo:'hope',vol:'hamza',date:'Dec 13',wk:1,art:'bread',ts:{}},
+{id:'h4',name:'Club sandwiches',cat:'Bakery',qty:20,unit:'pieces',meals:20,kg:3,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:'room',status:'delivered',ngo:'hope',vol:'hamza',date:'Dec 9',wk:1,art:'sandwich',ts:{}},
+{id:'h5',name:'Bread loaves',cat:'Bakery',qty:40,unit:'pieces',meals:40,kg:8,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:'room',status:'delivered',ngo:'bright',vol:'sara',date:'Dec 5',wk:0,art:'bread',ts:{}},
+{id:'h6',name:'Daal chawal',cat:'Cooked meal',qty:12,unit:'kg',meals:48,kg:12,donor:'Tandoor House',area:'Gulberg II',d:3.4,storage:'hot',status:'delivered',ngo:'hope',vol:'hamza',date:'Dec 17',wk:2,art:'bowl',ts:{}},
+{id:'h7',name:'Veg patties',cat:'Bakery',qty:40,unit:'pieces',meals:40,kg:6,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:'room',status:'delivered',ngo:'pantry',vol:'sara',date:'Dec 11',wk:1,art:'bread',ts:{}}];
+const blankDraft=()=>({name:'',cat:'Bakery',qty:20,unit:'pieces',storage:'room',prep:hhmm(NOW0-15),until:hhmm(NOW0-15+120),ut:false,note:'',ack:false,photo:''});
+const fresh=()=>({role:'donor',clock:NOW0,scr:'splash',stack:[],items:seedItems(),notes:[
+{role:'donor',txt:'Expiry reminder: “Assorted buns” passed its safe time at 8:00 PM and was hidden from NGOs.',t:1200,to:'profile',read:false},
+{role:'ngo',txt:'Green Leaf Café posted 25 fresh fruit cups, 1.2 km away.',t:1210,to:'detail',id:'e2',read:false},
+{role:'volunteer',txt:'Bright Plate needs a volunteer for a 10:00 PM pickup in Garden Town.',t:1230,to:'volunteer-home',read:false}],
+sel:null,draft:blankDraft(),errs:{},sheet:null,dlg:null,filter:'All',sort:'near',q:'',ptab:'history',onb:0,sc:1,pend:false,
+lf:{email:'',pw:'',show:false},lerr:{},reg:{role:null,step:1},rf:{name:'',org:'',phone:'',email:'',pw:'',ack:false},rerr:{},vf:{file:'',code:'',sub:false,err:''},
+fx:{...FX0},fp:{...FX0},slot:null,vol:null,scanErr:'',code:'',set:{match:true,expiry:true,summary:false},avail:true});
+let S=fresh();
+const it=id=>S.items.find(i=>i.id===(id||S.sel));
+const note=(role,txt,to,id)=>S.notes.unshift({role,txt,t:S.clock,to,id,read:false});
+const artFor=d=>/sandwich/i.test(d.name)?'sandwich':d.cat==='Cooked meal'?'bowl':d.cat==='Fruit & veg'?'fruit':d.cat==='Packaged'?'pot':'bread';
+const meals=d=>Math.round((+d.qty||0)*UNITS[d.unit]);
+const mealTxt=()=>`About ${meals(S.draft)} meals${S.draft.unit==='kg'?' (250 g per meal)':S.draft.unit==='trays'?' (10 servings per tray)':''}`;
+
+/* ---------- actions on data ---------- */
+function publish(){const d=S.draft,prep=toMin(d.prep);let u=toMin(d.until);if(u<prep)u+=1440;const m=meals(d);
+S.items=S.items.filter(i=>i.id!=='hero');
+S.items.unshift({id:'hero',name:d.name.trim(),cat:d.cat,qty:+d.qty,unit:d.unit,meals:m,kg:d.unit==='kg'?+d.qty:Math.round(m*.15*10)/10,donor:'Crumb & Co. Bakery',mine:true,area:'Gulberg III',d:2.1,storage:d.storage,prep,until:u,status:'available',art:artFor(d),photo:d.photo,note:d.note.trim(),today:true,date:'Today',wk:3,ts:{posted:S.clock},offered:[]});
+S.sel='hero';note('donor',`Your donation “${d.name.trim()}” is live and visible to verified NGOs until ${t12(u)}.`,'tracking','hero');S.clock+=1}
+function notify(n){const h=it('hero');if(!h.offered.includes(n))h.offered.push(n);if(n==='hope')note('ngo',`New match: ${h.qty} ${h.unit} of ${h.name} from Crumb & Co. Bakery, 2.1 km away. Safe until ${t12(h.until)}.`,'detail','hero')}
+function reserve(id){const i=it(id);i.status='reserved';i.ngo='hope';S.clock+=3;i.ts.reserved=S.clock;if(i.mine)note('donor',`Hope Table Welfare Trust reserved your “${i.name}”.`,'tracking',i.id)}
+function schedule(id,slot,vol){const i=it(id);i.slot=slot;i.vol=vol;S.clock+=1;i.ts.scheduled=S.clock;
+if(vol==='self'){i.status='accepted';i.ts.accepted=S.clock}else i.status='scheduled';
+if(vol==='hamza')note('volunteer',`New pickup assigned to you: ${i.name} at ${t12(slot)}, ${i.area} to Township.`,'tracking',i.id);
+if(i.mine)note('donor',`Pickup scheduled for ${t12(slot)} by ${volN(vol)}.`,'tracking',i.id)}
+function accept(id){const i=it(id);i.vol='hamza';i.status='accepted';S.clock+=2;i.ts.accepted=S.clock;if(i.mine)note('donor',`Hamza Ali is on the way. Pickup at ${t12(i.slot)}.`,'tracking',i.id);if(i.ngo==='hope')note('ngo',`Hamza Ali accepted the pickup of “${i.name}”.`,'tracking',i.id)}
+function pickup(id){const i=it(id);i.status='picked';S.clock=Math.max(S.clock+5,i.slot||0);i.ts.picked=S.clock;if(i.mine)note('donor',`Pickup confirmed by QR at ${t12(S.clock)}. Thank you!`,'tracking',i.id);if(i.ngo==='hope')note('ngo',`“${i.name}” was picked up. Arriving in about 20 min.`,'tracking',i.id)}
+function deliver(id){const i=it(id);i.status='delivered';S.clock+=20;i.ts.delivered=S.clock;if(i.mine)note('donor',`Delivered! ${i.meals} meals reached ${ngoN(i.ngo)} tonight.`,'impact');if(i.vol==='hamza')note('volunteer',`Delivery complete. You helped get ${i.meals} meals to people tonight.`,'impact');if(i.ngo==='hope')note('ngo',`“${i.name}” delivered and added to your records.`,'tracking',i.id)}
+function cancelRes(id){const i=it(id);i.status='available';i.ngo=null;i.vol=null;i.slot=null;['reserved','scheduled','accepted'].forEach(k=>delete i.ts[k]);if(i.mine)note('donor',`Hope Table cancelled their reservation of “${i.name}”. It is visible to other NGOs again.`,'tracking',i.id)}
+function sweep(){S.items.forEach(i=>{if(i.status==='available'&&i.today&&i.until<=S.clock){i.status='expired';if(i.mine)note('donor',`“${i.name}” passed its safe time and was hidden from NGOs.`,'profile')}})}
+function match(i){const left=i.until-S.clock;return NGOS.map(n=>{const eta=Math.round(n.d*4+10),m=Math.max(0,left-eta-20);
+const why=!n.ver?'Not eligible: verification pending':m<=0?'Not eligible: cannot arrive before the safe time':'';
+const sc=Math.round(100*(.4*Math.max(0,1-n.d/10)+.3*Math.min(n.need,i.meals)/Math.max(n.need,i.meals)+.2*Math.min(1,m/120)+.1*n.rel));
+return {...n,eta,ok:!why,why,sc,line:`${n.d} km away · needs ${n.need} meals · arrives in about ${eta} min`}}).sort((a,b)=>b.ok-a.ok||b.sc-a.sc)}
+
+/* ---------- small UI parts ---------- */
+const pillTxt={available:'Available',reserved:'Reserved',scheduled:'Pickup scheduled',accepted:'On the way',picked:'Picked up',delivered:'Delivered',expired:'Expired'};
+const mlab=(i,id)=>{const ms=match(i),m=ms.find(x=>x.id===id);return ms[0].id===id?`Best match · ${m.sc}%`:`${m.sc}% match`};
+const pill=s=>`<span class="pill p-${s}">${pillTxt[s]}</span>`;
+const vbadge=`<span class="vf">${ic('shield',15)}Verified</span>`;
+const unread=()=>S.notes.filter(n=>n.role===S.role&&!n.read).length;
+const foodCard=(i,act='open')=>{const l=i.until-S.clock;return `<button class="card food" data-a="${act}" data-v="${i.id}"><div class="art">${art(i.art,i.photo)}</div><div class="fi"><div class="row" style="gap:8px"><b class="sp">${esc(i.name)}</b>${pill(i.status)}</div><span class="meta"><span>${esc(i.donor)}<span class="vf" role="img" aria-label="Verified">${ic('shield',14)}</span></span><span>${ic('pin',14)}${i.d} km</span></span><span class="meta"><span>${i.qty} ${i.unit}</span>${i.today&&!['delivered','expired'].includes(i.status)?`<span class="${l<60?'cd':''}">${ic('clock',14)}${dur(l)}</span>`:`<span>${i.date||'Today'}</span>`}</span></div></button>`};
+const empty=(icn,t,d,btn='')=>`<div class="empty"><div class="ei">${ic(icn,28)}</div><b>${t}</b><p>${d}</p>${btn}</div>`;
+const fld=(id,label,inner,err,hint)=>`<div class="f${err?' bad':''}"><label for="${id}">${label}</label>${inner}${hint?`<span class="hint" id="${id}-h">${hint}</span>`:''}${err&&err!==true?`<span class="err" role="alert">${ic('alert',16)}${err}</span>`:''}</div>`;
+const tsel=(id,f,v)=>`<div class="selw"><select id="${id}" data-f="${f}">${Array.from({length:96},(_,k)=>hhmm(k*15)).map(t=>`<option value="${t}"${t===v?' selected':''}>${t12(toMin(t))}</option>`).join('')}</select>${ic('chev',20)}</div>`;
+const inp=(id,f,val,type='text',x='')=>`<input id="${id}" data-f="${f}" type="${type}" value="${esc(val)}"${x}>`;
+const pendBanner=()=>S.pend?`<div class="banner">${ic('info',18)}<span>Your account is under review (usually 1–2 working days). You can look around, but ${S.role==='volunteer'?'accepting pickups unlocks':'donating and reserving unlock'} after verification.</span></div>`:'';
+const TABS={donor:[['donor-home','home','Home'],['impact','chart','Impact'],['create','plus','Donate'],['notifications','bell','Alerts'],['profile','user','Profile']],ngo:[['ngo-home','home','Home'],['explore','search','Explore'],['impact','chart','Impact'],['notifications','bell','Alerts'],['profile','user','Profile']],volunteer:[['volunteer-home','bike','Tasks'],['impact','chart','Impact'],['notifications','bell','Alerts'],['profile','user','Profile']]};
+const tabs=()=>`<nav class="tabs" aria-label="Main">${TABS[S.role].map(([s,i,l])=>`<button class="${S.scr===s?'on':''}${s==='create'?' mid':''}" data-a="nav" data-v="${s}"${S.scr===s?' aria-current="page"':''}><span>${ic(i,s==='create'?26:22)}</span><span>${l}</span>${s==='notifications'&&unread()?`<span class="n">${unread()}</span>`:''}</button>`).join('')}</nav>`;
+const page=o=>`<section class="scr" aria-label="${esc(o.title)}">${o.hd===false?'':`<header class="hd">${o.back?`<button class="ib" data-a="back" aria-label="Back">${ic('back')}</button>`:''}${o.close?`<button class="ib" data-a="${o.closeA||'nav'}" data-v="${o.close}" aria-label="Close">${ic('x')}</button>`:''}<h2>${o.title}</h2>${o.right||''}</header>`}<div class="bd${o.hd===false?' top':''}">${o.body}</div>${o.foot?`<div class="ft">${o.foot}</div>`:''}${o.tabs?tabs():''}</section>`;
+const greet=(sub)=>{const m=ME[S.role];return `<div class="row"><div class="av">${m.ini}</div><div class="sp"><p class="k">Good evening</p><h1 class="t">${m.first}</h1></div></div><p class="row k" style="gap:8px">${m.org}${S.pend?'':' '+vbadge}</p>${sub||''}`};
+function qr(){let seed=97;const r=()=>(seed=(seed*9301+49297)%233280)/233280,z=8;let c='';
+const fd=(x,y)=>`<rect x="${x*z}" y="${y*z}" width="${7*z}" height="${7*z}"/><rect x="${(x+1)*z}" y="${(y+1)*z}" width="${5*z}" height="${5*z}" fill="#fff"/><rect x="${(x+2)*z}" y="${(y+2)*z}" width="${3*z}" height="${3*z}"/>`;
+for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(!f&&r()>.5)c+=`<rect x="${x*z}" y="${y*z}" width="${z}" height="${z}"/>`}
+return `<svg viewBox="0 0 168 168" width="190" height="190" role="img" aria-label="Pickup QR code"><g fill="#1D1015">${c}${fd(0,0)}${fd(14,0)}${fd(0,14)}</g></svg>`}
+
+/* ---------- screens ---------- */
+const SCR={
+splash:()=>`<section class="scr splash" aria-label="Welcome"><div>${logo(76)}<h1>ShareBite</h1><p>Turning surplus food into shared hope.</p></div><div style="display:flex;flex-direction:column;gap:10px"><button class="btn lt" data-a="nav" data-v="onboarding">Get started</button><button class="btn tx" style="color:#FFFFFF;width:100%" data-a="nav" data-v="login">I already have an account</button></div></section>`,
+onboarding:()=>{const sl=[['bread','Rescue good food before it’s too late','Restaurants, bakeries and cafés post surplus food in under a minute, with a clear safe-until time.'],['bowl','Matched to verified NGOs nearby','ShareBite suggests the best NGO by distance, quantity and time left, and shows why.'],['fruit','Every handoff is confirmed','A quick QR scan at pickup proves the food changed hands. Everyone sees the status live.']][S.onb];
+return page({title:'',hd:false,body:`<div class="row"><span class="sp">${logo(36)}</span><button class="btn tx" data-a="nav" data-v="login">Skip</button></div><div class="big">${art(sl[0])}</div><h1 class="t">${sl[1]}</h1><p class="k" style="font-size:1em">${sl[2]}</p><div class="dots" aria-label="Step ${S.onb+1} of 3">${[0,1,2].map(i=>`<i class="${i===S.onb?'on':''}"></i>`).join('')}</div>`,foot:S.onb<2?`<button class="btn" data-a="onb">Next</button>`:`<button class="btn" data-a="nav" data-v="register">Create an account</button><button class="btn sec" data-a="nav" data-v="login">Sign in</button>`})},
+login:()=>{const e=S.lerr,l=S.lf;return page({title:'',hd:false,body:`${logo(48)}<div><h1 class="t">Welcome back</h1><p class="k">Sign in to keep rescuing food.</p></div>
+<form id="loginF" novalidate style="display:flex;flex-direction:column;gap:14px">${fld('le','Email',inp('le','lf.email',l.email,'email',' autocomplete="email" inputmode="email"'),e.email||!!e.all)}
+${fld('lp','Password',`<div style="position:relative">${inp('lp','lf.pw',l.pw,l.show?'text':'password',' autocomplete="current-password" style="padding-right:52px"')}<button type="button" class="ib eye" data-a="showpw" aria-label="${l.show?'Hide':'Show'} password">${ic('eye')}</button></div>`,e.pw||e.all)}
+<div style="display:flex;justify-content:flex-end;margin-top:-10px"><button type="button" class="btn tx" data-a="forgot">Forgot password?</button></div>
+<button class="btn" type="submit">Sign in</button></form>
+<div class="card"><h3 class="h">Exhibition demo accounts</h3><p class="k">Sign in instantly as one of the three roles.</p>${['donor','ngo','volunteer'].map(r=>`<button class="li" data-a="demo" data-v="${r}"><div class="av">${ME[r].ini}</div><div class="sp"><b>${ME[r].name}</b><p class="k">${r==='donor'?'Food donor':r==='ngo'?'NGO coordinator':'Volunteer'} · ${ME[r].org}</p></div>${ic('chev')}</button>`).join('')}</div>
+<p class="k" style="text-align:center">New to ShareBite? <button class="btn tx" style="display:inline-flex" data-a="nav" data-v="register">Create an account</button></p>`})},
+register:()=>{const g=S.reg,f=S.rf,e=S.rerr;if(g.step===1)return page({title:'Create account',back:true,body:`<p class="k" style="font-size:1em">How will you use ShareBite? You can’t change this later without contacting support.</p>
+${[['donor','box','I have surplus food','Restaurant, bakery, café or food business'],['ngo','heart','We distribute food','Registered welfare organisation or community group'],['volunteer','bike','I can collect and deliver','Individual volunteer with transport']].map(([r,i,t,d])=>`<button class="role${g.role===r?' on':''}" data-a="regrole" data-v="${r}" aria-pressed="${g.role===r}"><span class="ni">${ic(i,26)}</span><span class="sp"><b>${t}</b><p class="k">${d}</p></span>${g.role===r?ic('check'):''}</button>`).join('')}`,foot:`<button class="btn" data-a="regnext" ${g.role?'':'disabled'}>Continue</button>${g.role?'':'<p class="hint" style="text-align:center">Choose a role to continue</p>'}`});
+const org=g.role!=='volunteer';return page({title:g.role==='donor'?'Donor details':g.role==='ngo'?'NGO details':'Volunteer details',back:true,body:`<p class="k">Step 2 of 3 · Verification comes next.</p><form id="regF" novalidate style="display:flex;flex-direction:column;gap:14px">
+${fld('rn','Full name',inp('rn','rf.name',f.name,'text',' autocomplete="name"'),e.name)}
+${org?fld('ro',g.role==='donor'?'Business name':'Organisation name',inp('ro','rf.org',f.org),e.org):''}
+${fld('rp','Mobile number',inp('rp','rf.phone',f.phone,'tel',' autocomplete="tel" placeholder="0300 1234567"'),e.phone,'Used for pickup coordination only.')}
+${fld('rm','Email',inp('rm','rf.email',f.email,'email',' autocomplete="email"'),e.email)}
+${fld('rw','Password',inp('rw','rf.pw',f.pw,'password',' autocomplete="new-password"'),e.pw,'At least 8 characters, including a number.')}
+<label class="ck"><input type="checkbox" data-f="rf.ack" ${f.ack?'checked':''}><span>I agree to the ShareBite terms and food safety code.</span></label>${e.ack?`<span class="err">${ic('alert',16)}${e.ack}</span>`:''}
+<button class="btn" type="submit">Continue to verification</button></form>`})},
+verify:()=>{const r=S.reg.role||'donor',v=S.vf;const steps=[['Account created',1],['Upload documents',v.sub?1:0],['Review by ShareBite team',0]];
+return page({title:'Verification',back:!v.sub,body:`<p class="k" style="font-size:1em">${VTXT[r]}</p>
+<ol class="tl">${steps.map(([t,d],n)=>`<li class="${d?'d':n===steps.findIndex(s=>!s[1])?'c':''}"><i>${d?ic('check',16):n+1}</i><div><b>${t}</b>${n===2&&v.sub?'<small>Usually 1–2 working days</small>':''}</div></li>`).join('')}</ol>
+${v.sub?`<div class="banner ok">${ic('check',18)}<span>Submitted: ${esc(v.file)}. We’ll notify you when your account is verified.</span></div>`:v.file?`<div class="file" style="cursor:default;border-style:solid">${ic('check')}<span class="sp"><b>${esc(v.file)}</b><p class="k">Ready to submit</p></span><button class="ib" data-a="vrm" aria-label="Remove ${esc(v.file)}">${ic('x')}</button></div>`:`<label class="file" for="vfile">${ic('up')}<span class="sp">Choose a PDF or photo</span><span class="k">Max 10 MB</span><input id="vfile" type="file" accept="image/*,.pdf" data-f="vf.file"></label>${v.err?`<span class="err">${ic('alert',16)}${v.err}</span>`:''}`}`,
+foot:v.sub?`<button class="btn" data-a="vdone">Explore while we verify</button>`:`<button class="btn" data-a="vsub" ${v.file?'':'disabled'}>Submit for review</button>${v.file?'':'<p class="hint" style="text-align:center">Choose a file to continue</p>'}`})},
+'donor-home':()=>{const act=S.items.filter(i=>i.mine&&i.today&&!['delivered','expired'].includes(i.status));const last=S.items.find(i=>i.mine&&i.status==='delivered');const dm=S.items.filter(i=>i.mine&&i.status==='delivered');
+return page({title:'Home',hd:false,tabs:true,body:`${greet()}${pendBanner()}
+<div class="hero"><h3>Surplus food tonight?</h3><p>Post it in under a minute. We’ll match it with a verified NGO nearby before it’s past its safe time.</p><button class="btn" data-a="nav" data-v="create" ${S.pend?'disabled':''}>${ic('plus')}Donate food</button>${last&&!S.pend?`<button class="btn tx" data-a="repeat">Repeat last donation: ${esc(last.name)}</button>`:''}</div>
+<div class="row"><h3 class="h sp">This month</h3><button class="btn tx" data-a="nav" data-v="impact">See impact</button></div><div class="stats"><div><b>${dm.reduce((a,i)=>a+i.meals,0)}</b><span>meals donated</span></div><div><b>${dm.length}</b><span>donations delivered</span></div><div><b>${Math.round(dm.reduce((a,i)=>a+i.kg,0))} kg</b><span>food saved (est.)</span></div></div><p class="hint" style="margin-top:-8px">Sample data</p>
+<div class="row"><h3 class="h sp">Active donations</h3></div>${act.length?act.map(i=>foodCard(i,'track')).join(''):empty('box','No active donations','When you post food, you’ll track its pickup here.')}
+<div class="card"><div class="row">${ic('leaf')}<b class="sp">Food safety tip</b></div><p class="k">Cooked food kept at room temperature should be collected within 2 hours of preparation.</p><button class="btn sec sm" data-a="safety">Read food safety guidelines</button></div>`})},
+create:()=>{const d=S.draft,e=S.errs,cap=toMin(d.prep)+CAP[d.storage],n=Object.keys(e).length;
+return page({title:'New donation',close:'donor-home',closeA:'closecreate',body:`${n?`<div class="banner no" role="alert">${ic('alert',18)}<span>Please fix ${n} field${n>1?'s':''} before publishing.</span></div>`:''}
+<label class="file" for="ph">${d.photo?`<span class="art" style="width:56px;height:48px"><img src="${d.photo}" alt="Food photo preview"></span>`:ic('up')}<span class="sp"><b>${d.photo?'Photo added':'Add a photo'}</b><p class="k">Optional, but NGOs trust listings with photos.</p></span><input id="ph" type="file" accept="image/*" data-f="draft.photo"></label>
+<div class="f"><span class="lbl" id="catL">Category</span><div class="chips scroll" role="group" aria-labelledby="catL">${CATS.map(c=>`<button class="chip${d.cat===c?' on':''}" data-a="cat" data-v="${c}" aria-pressed="${d.cat===c}">${c}</button>`).join('')}</div></div>
+${fld('dn','Food name',inp('dn','draft.name',d.name,'text',' placeholder="e.g. Chicken sandwiches"'),e.name)}
+<div class="two">${fld('dq','Quantity',inp('dq','draft.qty',d.qty,'number',' min="1" inputmode="numeric"'),e.qty)}<div class="f"><label for="du">Unit</label><div class="selw"><select id="du" data-f="draft.unit">${Object.keys(UNITS).map(u=>`<option${d.unit===u?' selected':''}>${u}</option>`).join('')}</select>${ic('chev',20)}</div></div></div>
+<p class="hint" id="mealHint" style="margin-top:-8px">${mealTxt()}</p>
+<div class="f"><span class="lbl" id="stL">How is it stored right now?</span><div class="seg" role="group" aria-labelledby="stL">${Object.keys(STORE).map(s=>`<button class="${d.storage===s?'on':''}" data-a="store" data-v="${s}" aria-pressed="${d.storage===s}">${SHORT[s]}</button>`).join('')}</div></div>
+<div class="two">${fld('dp','Prepared at',tsel('dp','draft.prep',d.prep),e.prep)}${fld('dt','Safe until',tsel('dt','draft.until',d.until),e.until)}</div>
+<p class="hint" style="margin-top:-8px">${ic('info',14)} ${STORE[d.storage]}: latest safe time is ${t12(cap)}. Listings disappear automatically after this time. <button class="btn tx" style="display:inline;min-height:0;padding:14px 2px;text-decoration:underline" data-a="safety">Guidelines</button></p>
+<div class="f"><label for="dno">Pickup note (optional)</label><textarea id="dno" data-f="draft.note" placeholder="e.g. Back door, ask for Bilal. Bring 2 crates.">${esc(d.note)}</textarea></div>
+<label class="ck"><input type="checkbox" data-f="draft.ack" ${d.ack?'checked':''}><span>I confirm this food was prepared and stored hygienically, is not leftover from customers’ plates, and is labelled if it contains common allergens.</span></label>${e.ack?`<span class="err">${ic('alert',16)}${e.ack}</span>`:''}`,
+foot:`<button class="btn" data-a="publish">Publish and find matches</button>`})},
+match:()=>{const h=it('hero');if(!h)return SCR['donor-home']();const ms=match(h),ok=ms.filter(m=>m.ok);
+return page({title:'Matching NGOs',back:true,body:`${foodCard(h,'track')}
+<div class="banner ok">${ic('check',18)}<span>Your donation is live. ${ok.length} verified NGOs can collect before ${t12(h.until)}.</span></div>
+<p class="k" style="margin-top:-8px">Nearby NGOs can reserve this. You can also notify one directly.</p>
+${ms.map((m,n)=>`<div class="card" style="${m.ok?'':'opacity:.75'}"><div class="row"><div class="av">${m.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><div class="sp"><b>${esc(m.name)}</b><p class="k">${m.area}${m.ver?' · '+vbadge:''}</p></div>${m.ok?`<span class="pill p-match">${n===0?'Best match · '+m.sc+'%':m.sc+'% match'}</span>`:''}</div>
+${m.ok?`<p class="k">${ic('info',14)} Why: ${m.line}.</p>${h.offered.includes(m.id)?`<button class="btn sec sm" disabled>${ic('check',18)}Notified</button>`:`<button class="btn sec sm" data-a="notify" data-v="${m.id}">Notify this NGO</button>`}`:`<p class="err">${ic('info',14)}${m.why}</p>`}</div>`).join('')}
+<details class="card"><summary>How does matching work?</summary><p class="k">ShareBite first removes NGOs that are not verified or cannot arrive at least 20 minutes before the safe-until time. The rest are ranked by distance (40%), how well your quantity fits their need (30%), time margin (20%) and pickup reliability (10%).</p></details>`,
+foot:`<button class="btn" data-a="track" data-v="hero">Track this donation</button>`})},
+'ngo-home':()=>{const av=S.items.filter(i=>i.status==='available'&&i.today),mt=av.filter(i=>i.offered.includes('hope')),mine=S.items.filter(i=>i.ngo==='hope'&&i.today&&i.status!=='delivered'),got=S.items.filter(i=>i.ngo==='hope'&&i.today).reduce((a,i)=>a+i.meals,0);
+return page({title:'Home',hd:false,tabs:true,body:`${greet()}${pendBanner()}
+<div class="card"><div class="row"><b class="sp">Tonight’s need</b><span class="k">${Math.min(got,50)} of 50 meals</span></div><div class="prog" role="progressbar" aria-valuenow="${Math.min(got,50)}" aria-valuemin="0" aria-valuemax="50" aria-label="Meals secured tonight"><i style="width:${Math.min(100,got*2)}%"></i></div><p class="k">${got>=50?'Tonight’s need is covered. Great work!':`${50-got} more meals needed for the evening distribution.`}</p></div>
+${mt.length?`<h3 class="h">New match for you</h3>${mt.map(i=>`<div class="hero"><div class="row"><span class="pill p-match">${mlab(i,'hope')}</span>${i.until-S.clock<60?'<span class="pill p-warn">Expiring soon</span>':''}</div><h3>${i.qty} ${i.unit} · ${esc(i.name)}</h3><p>${esc(i.donor)}, ${i.area} · ${i.d} km · safe until ${t12(i.until)} (${dur(i.until-S.clock)})</p><button class="btn" data-a="open" data-v="${i.id}">View and reserve</button></div>`).join('')}`:''}
+<div class="row"><h3 class="h sp">Your pickups</h3></div>${mine.length?mine.map(i=>foodCard(i,'track')).join(''):empty('bike','No pickups yet','Reserve food from Explore and it will show up here.')}
+<div class="row"><h3 class="h sp">Expiring soon nearby</h3><button class="btn tx" data-a="nav" data-v="explore">See all</button></div>${av.length?[...av].sort((a,b)=>a.until-b.until).slice(0,3).map(i=>foodCard(i)).join(''):empty('search','Nothing available right now','We’ll notify you when donors nearby post food.')}`})},
+explore:()=>{const n=fxCount(S.fx);return page({title:'Explore food',tabs:true,body:`<div class="f"><label for="q" class="lbl">Search food or donor</label><div class="row" style="gap:8px"><div style="position:relative;flex:1">${inp('q','q',S.q,'search',' placeholder="e.g. rice, bakery" style="padding-left:40px"')}<span style="position:absolute;left:12px;top:13px;color:#6E5A61">${ic('search',20)}</span></div><button class="btn sec sm" style="min-height:48px" data-a="openfx" aria-label="Filters${n?', '+n+' applied':''}">${ic('sliders',20)}Filters${n?' · '+n:''}</button></div></div>
+<div class="chips scroll" role="group" aria-label="Category filter">${['All',...CATS].map(c=>`<button class="chip${S.filter===c?' on':''}" data-a="filter" data-v="${c}" aria-pressed="${S.filter===c}">${c}</button>`).join('')}</div>
+<div class="seg" role="group" aria-label="Sort">${[['near','Nearest first'],['exp','Expiring soonest']].map(([k,l])=>`<button class="${S.sort===k?'on':''}" data-a="sort" data-v="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('')}</div>
+<div id="list" style="display:flex;flex-direction:column;gap:12px">${exploreList()}</div>`})},
+detail:()=>{const i=it();if(!i)return SCR.explore();const l=i.until-S.clock,m=i.id==='hero'&&i.offered.includes('hope')?match(i).find(x=>x.id==='hope'):null;
+let foot='';if(S.role==='ngo'){if(i.status==='available')foot=`<button class="btn" data-a="sheet" data-v="reserve" ${S.pend?'disabled':''}>Reserve this donation</button>${S.pend?'<p class="hint">Reserving unlocks after verification.</p>':''}`;else if(i.ngo==='hope')foot=`<button class="btn" data-a="track" data-v="${i.id}">Track pickup</button>`}else if(i.mine)foot=`<button class="btn" data-a="track" data-v="${i.id}">Track status</button>`;
+return page({title:'Donation',back:true,body:`<div class="big" style="height:200px">${art(i.art,i.photo)}</div><div class="row" style="align-items:flex-start"><div class="sp"><h1 class="t">${esc(i.name)}</h1><p class="row k" style="gap:8px;margin-top:4px">${esc(i.donor)} ${vbadge}</p></div>${pill(i.status)}</div>
+${i.status==='expired'?`<div class="banner no">${ic('alert',18)}<span>Past its safe time. This listing is hidden from NGOs and cannot be reserved.</span></div>`:''}
+<div class="stats"><div><b>${i.qty} ${i.unit}</b><span>about ${i.meals} meals</span></div><div><b>${i.d} km</b><span>${i.area}</span></div><div><b>${i.today?t12(i.until).replace(' tomorrow',''):i.date}</b><span class="${i.today&&l<60?'cd':''}">${i.today?dur(l):'donated'}</span></div></div>
+${m?`<div class="card" style="background:#F7EAEC"><div class="row"><b class="sp">Why this is a match for you</b><span class="pill p-match">${mlab(i,'hope')}</span></div><p class="k">${m.line}.</p></div>`:''}
+<div class="card"><b class="row" style="gap:8px">${ic('shield',18)}Food safety</b><ul class="k" style="margin:0;padding-left:18px"><li>Prepared at ${i.prep!=null?t12(i.prep):'n/a'}</li><li>${STORE[i.storage]}</li><li>Donor confirmed hygienic handling and allergen labels</li></ul></div>
+${i.note?`<div class="card"><b>Pickup note</b><p class="k">${esc(i.note)}</p></div>`:''}`,foot})},
+schedule:()=>{const i=it();const st=Math.ceil((S.clock+10)/15)*15,sl=Array.from({length:9},(_,n)=>st+n*15),last=i.until-20;
+return page({title:'Schedule pickup',back:true,body:`${foodCard(i,'open')}
+<div class="f"><span class="lbl">Pickup time</span><div class="slots">${sl.map(s=>`<button class="slot${S.slot===s?' on':''}" data-a="slot" data-v="${s}" ${s>last?'disabled aria-disabled="true"':''} aria-pressed="${S.slot===s}">${t12(s).replace(/ (AM|PM)/,'')}</button>`).join('')}</div><span class="hint">${ic('info',14)} Pickup must be at least 20 minutes before the safe-until time (${t12(i.until)}), so the last slot is ${t12(Math.floor(last/15)*15)}.</span></div>
+<div class="f"><span class="lbl">Who will collect?</span>${[...VOLS.map(v=>[v.id,v.name,`${v.d} km from donor · ${v.trips} pickups done`]),['self','Our own team','Hope Table staff will collect']].map(([id,n,d])=>`<button class="opt${S.vol===id?' on':''}" data-a="vol" data-v="${id}" aria-pressed="${S.vol===id}"><div class="av">${id==='self'?ic('heart',20):n.split(' ').map(w=>w[0]).join('')}</div><div class="sp"><b>${n}</b><p class="k">${d}</p></div>${S.vol===id?ic('check'):''}</button>`).join('')}</div>`,
+foot:`<button class="btn" data-a="dosched" ${S.slot&&S.vol?'':'disabled'}>Confirm pickup</button>${S.slot&&S.vol?'':'<p class="hint" style="text-align:center">Choose a time and who will collect</p>'}`})},
+'volunteer-home':()=>{const mine=S.items.filter(i=>i.vol==='hamza'&&['scheduled','accepted','picked'].includes(i.status)),open=S.items.filter(i=>i.status==='scheduled'&&!i.vol&&i.today);
+const task=(i,b)=>`<div class="card"><div class="row"><div class="art" style="width:64px;height:56px">${art(i.art,i.photo)}</div><div class="sp"><b>${esc(i.name)} · ${i.qty} ${i.unit}</b><p class="k">${esc(i.donor)}, ${i.area} → ${ngoN(i.ngo)}</p></div></div><div class="meta"><span>${ic('clock',14)}Pickup ${t12(i.slot)}</span><span>${ic('pin',14)}${i.d} km</span><span class="cd">${dur(i.until-S.clock)}</span></div>${b}</div>`;
+return page({title:'Tasks',hd:false,tabs:true,body:`${greet()}${pendBanner()}
+<label class="card row" style="flex-direction:row;cursor:pointer"><span class="sp"><b>Available tonight</b><p class="k">${S.avail?'NGOs can assign pickups to you.':'You won’t receive new requests.'}</p></span><input class="sw" type="checkbox" data-f="avail" ${S.avail?'checked':''} aria-label="Available tonight"></label>
+<h3 class="h">Assigned to you</h3>${mine.length?mine.map(i=>task(i,i.status==='scheduled'?`<div class="two"><button class="btn sec sm" data-a="track" data-v="${i.id}">Details</button><button class="btn sm" data-a="accept" data-v="${i.id}">Accept task</button></div>`:`<button class="btn sm" data-a="track" data-v="${i.id}">Continue task</button>`)).join(''):empty('bike','No assigned tasks','When an NGO assigns a pickup to you, it appears here.')}
+<h3 class="h">Open requests near you</h3>${S.avail?(open.length?open.map(i=>task(i,`<button class="btn sec sm" data-a="accept" data-v="${i.id}">Accept this pickup</button>`)).join(''):empty('check','All caught up','No open pickup requests right now.')):empty('info','You’re offline','Turn on availability to see open requests.')}`})},
+tracking:()=>{const i=it();if(!i)return SCR[HOME[S.role]]();const ts=i.ts,ord=['posted','reserved','scheduled','accepted','picked','delivered'];const cur=i.status==='available'?0:ord.indexOf(i.status);
+const st=[['posted','Posted by donor'],['reserved','Reserved by NGO',ngoN(i.ngo)],['scheduled','Pickup scheduled',i.slot?'for '+t12(i.slot):''],['accepted','Collector on the way',i.vol?volN(i.vol):''],['picked','Picked up · QR verified'],['delivered','Delivered to NGO']];
+const scanner=(S.role==='volunteer'&&i.vol==='hamza')||(S.role==='ngo'&&i.vol==='self');let b='';
+if(i.status==='expired')b='';else if(S.role==='donor'){if(i.status==='available')b=`<button class="btn" data-a="go" data-v="match">See matching NGOs</button>`;if(['scheduled','accepted'].includes(i.status))b=`<button class="btn" data-a="go" data-v="qr">${ic('qr')}Show pickup QR code</button>`}
+else if(S.role==='ngo'&&i.ngo==='hope'){if(i.status==='reserved')b=`<button class="btn" data-a="go" data-v="schedule">Schedule pickup</button>`;if(scanner&&i.status==='accepted')b=`<button class="btn" data-a="go" data-v="qr">${ic('scan')}Scan donor’s QR code</button>`;if(i.status==='picked')b=`<button class="btn" data-a="deliver">Confirm food received</button>`;if(['reserved','scheduled'].includes(i.status))b+=`<button class="btn warn" data-a="askcancel">Cancel reservation</button>`}
+else if(S.role==='volunteer'&&i.vol==='hamza'){if(i.status==='scheduled')b=`<button class="btn" data-a="accept" data-v="${i.id}">Accept task</button>`;if(i.status==='accepted')b=`<a class="btn sec" href="https://www.google.com/maps/search/?api=1&query=Gulberg+III+Lahore" target="_blank" rel="noopener">${ic('pin')}Open route in Maps</a><button class="btn" data-a="go" data-v="qr">${ic('scan')}I’ve arrived · Scan QR</button>`;if(i.status==='picked')b=`<button class="btn" data-a="deliver">Mark as delivered</button>`}
+return page({title:'Tracking',back:true,body:`${foodCard(i,'open')}
+${i.status==='delivered'?`<div class="banner ok">${ic('heart',18)}<span>${i.meals} meals reached ${ngoN(i.ngo)}. Thank you for rescuing this food.</span></div>`:''}
+<div class="card"><ol class="tl" aria-label="Donation progress">${st.map(([k,t,s],n)=>{const d=n<=cur&&i.status!=='expired',c=n===cur+1&&i.status!=='delivered'&&i.status!=='expired';return `<li class="${d?'d':c?'c':''}"${c?' aria-current="step"':''}><i>${d?ic('check',16):n+1}</i><div><b>${t}</b><small>${[ts[k]!=null&&d?t12(ts[k]):'',s,c?'Waiting…':''].filter(Boolean).join(' · ')}</small></div></li>`}).join('')}</ol></div>
+<div class="card"><b>People</b>${[['box','Donor',i.donor+', '+i.area],['heart','NGO',ngoN(i.ngo)||'Not reserved yet'],['bike','Collector',volN(i.vol)]].map(([n,l,v])=>`<div class="row"><span class="ni">${ic(n,20)}</span><div><p class="k">${l}</p><b>${esc(v)}</b></div></div>`).join('')}</div>`,foot:b})},
+qr:()=>{const i=it();const scanner=S.role!=='donor';const done=['picked','delivered'].includes(i.status);
+if(done)return page({title:'Pickup confirmed',back:true,body:`<div class="empty" style="padding-top:40px"><div class="ei" style="width:96px;height:96px;background:var(--f);color:#fff">${ic('check',48)}</div><h1 class="t" style="color:var(--ch)">Handoff confirmed</h1><p>${i.qty} ${i.unit} of ${esc(i.name)} collected at ${t12(i.ts.picked)} by ${volN(i.vol)}.</p></div>`,foot:`<button class="btn" data-a="track" data-v="${i.id}">${scanner?'Continue to delivery':'Back to tracking'}</button>`});
+if(!scanner)return page({title:'Pickup QR code',back:true,body:`<p class="k" style="font-size:1em">Show this code to ${volN(i.vol)} when they arrive. Scanning it confirms the handoff for everyone.</p><div class="qrb">${qr()}<span class="k">Backup code</span><span class="code">${CODE.slice(0,3)} ${CODE.slice(3)}</span></div><div class="banner">${ic('info',18)}<span>Only hand over food after the scan succeeds. Never share this code by phone.</span></div>`});
+return page({title:'Scan pickup QR',back:true,body:`<div class="scan" aria-label="Camera viewfinder"><div class="fr"></div><p>Point the camera at the donor’s QR code</p></div><button class="btn" data-a="scan">${ic('scan')}Simulate scan (prototype)</button>
+<details class="card"${S.scanErr?' open':''}><summary>Camera not working? Enter the code</summary>${fld('cc','6-digit backup code',inp('cc','code',S.code,'text',' inputmode="numeric" maxlength="6"'),S.scanErr,'Ask the donor to read the code on their screen.')}<button class="btn sec sm" data-a="codeok">Confirm code</button></details>`})},
+notifications:()=>{const ns=S.notes.filter(n=>n.role===S.role);
+return page({title:'Notifications',tabs:true,right:ns.some(n=>!n.read)?`<button class="btn tx" data-a="readall">Mark all read</button>`:'',body:ns.length?ns.map((n,k)=>`<button class="note" data-a="opennote" data-v="${S.notes.indexOf(n)}"><span class="${n.read?'r':'u'}" aria-label="${n.read?'':'Unread'}"></span><span class="ni">${ic(/deliver|meals/i.test(n.txt)?'heart':/match|posted/i.test(n.txt)?'box':/pickup|way|QR/i.test(n.txt)?'bike':/expir|safe time/i.test(n.txt)?'clock':'bell',20)}</span><span class="sp"><span style="display:block;font-weight:${n.read?400:600}">${esc(n.txt)}</span><span class="k">${t12(n.t)}</span></span></button>`).join(''):empty('bell','No notifications yet','Matches, pickups and expiry reminders will appear here.')})},
+impact:()=>{const r=S.role,mine=S.items.filter(i=>i.status==='delivered'&&(r==='donor'?i.mine:r==='ngo'?i.ngo==='hope':i.vol==='hamza'));const ml=mine.reduce((a,i)=>a+i.meals,0),kg=mine.reduce((a,i)=>a+i.kg,0);const wk=WK.map((w,n)=>mine.filter(i=>i.wk===n).reduce((a,i)=>a+i.meals,0)),mx=Math.max(...wk,1),goal=250;
+const who=r==='donor'?new Set(mine.map(i=>i.ngo)).size:r==='ngo'?new Set(mine.map(i=>i.donor)).size:mine.length;
+return page({title:'Your impact',tabs:true,body:`<div class="card"><p class="k">${r==='ngo'?'Meals received':r==='volunteer'?'Meals you carried':'Meals donated'} since Nov 30</p><span class="big-n">${ml}</span><p class="k">That’s about ${Math.round(kg)} kg of good food kept out of the bin (donor estimates).</p></div>
+<div class="stats"><div><b>${mine.length}</b><span>${r==='volunteer'?'pickups':'donations'}</span></div><div><b>${who}</b><span>${r==='donor'?'NGOs helped':r==='ngo'?'donors':'deliveries'}</span></div><div><b>${Math.round(kg)} kg</b><span>food saved</span></div></div>
+<div class="card"><b>Meals per week</b><div class="bars" role="img" aria-label="Meals per week: ${WK.map((w,n)=>w+' '+wk[n]).join(', ')}">${wk.map((v,n)=>`<div class="${n===3?'now':''}"><b>${v}</b><i style="height:${Math.max(4,v/mx*100)}%"></i><span>${WK[n]}</span></div>`).join('')}</div></div>
+<div class="card"><div class="row"><b class="sp">Next milestone: ${goal} meals</b><span class="k">${Math.min(ml,goal)}/${goal}</span></div><div class="prog" role="progressbar" aria-valuenow="${Math.min(ml,goal)}" aria-valuemin="0" aria-valuemax="${goal}" aria-label="Milestone progress"><i style="width:${Math.min(100,ml/goal*100)}%"></i></div></div>
+<p class="hint">Sample data for the prototype. Kilograms are estimates entered by donors.</p>`})},
+profile:()=>{const m=ME[S.role],r=S.role;const hist=S.items.filter(i=>r==='donor'?i.mine:r==='ngo'?i.ngo==='hope':i.vol==='hamza');
+return page({title:'Profile',tabs:true,body:`<div class="row"><div class="av" style="width:64px;height:64px;font-size:1.2em">${m.ini}</div><div class="sp"><h1 class="t" style="font-size:1.4em">${m.name}</h1><p class="k">${m.org}</p>${S.pend?'<span class="pill p-warn">Verification pending</span>':vbadge}</div></div>
+<div class="seg" role="tablist">${[['history','History'],['settings','Settings']].map(([k,l])=>`<button role="tab" aria-selected="${S.ptab===k}" class="${S.ptab===k?'on':''}" data-a="ptab" data-v="${k}">${l}</button>`).join('')}</div>
+${S.ptab==='history'?(hist.length?hist.map(i=>foodCard(i,i.today?'track':'open')).join(''):empty('list','No history yet','Completed donations and pickups will be listed here.')):
+`<div class="card"><b>Notifications</b>${[['match',r==='volunteer'?'New pickup requests':'New matches'],['expiry','Expiry reminders'],['summary','Weekly impact summary']].map(([k,l])=>`<label class="li" style="cursor:pointer"><span class="sp">${l}</span><input class="sw" type="checkbox" data-f="set.${k}" ${S.set[k]?'checked':''}></label>`).join('')}</div>
+<div class="card"><b class="row" style="gap:8px">${ic('text',18)}Text size</b><div class="seg" role="group" aria-label="Text size">${[[1,'Default'],[1.15,'Large'],[1.3,'Largest']].map(([v,l])=>`<button class="${S.sc===v?'on':''}" data-a="scale" data-v="${v}" aria-pressed="${S.sc===v}">${l}</button>`).join('')}</div></div>
+<div class="card" style="gap:0"><button class="li" data-a="safety"><span class="ni">${ic('shield',20)}</span><span class="sp">Food safety guidelines</span>${ic('chev')}</button><button class="li" data-a="askout"><span class="ni" style="background:#FCE7E5;color:#C2362B">${ic('out',20)}</span><span class="sp" style="color:#C2362B;font-weight:600">Log out</span></button></div>`}`})}
+};
+function exList(f){const q=S.q.trim().toLowerCase();return S.items.filter(i=>i.today&&i.status==='available'&&(S.filter==='All'||i.cat===S.filter)&&(!q||(i.name+' '+i.donor+' '+i.cat).toLowerCase().includes(q))&&i.d<=f.dist&&i.meals>=f.qty&&(!f.before||i.until-S.clock<=f.before))}
+const showN=f=>{const c=exList(f).length;return `Show ${c} result${c===1?'':'s'}`};
+function exploreList(){const l=exList(S.fx);
+l.sort(S.sort==='near'?(a,b)=>a.d-b.d:(a,b)=>a.until-b.until);const hid=S.items.filter(i=>i.today&&i.status!=='available').length;
+return `<p class="k">${l.length} available · ${hid} hidden because they are reserved or past their safe time</p>${l.length?l.map(i=>foodCard(i)).join(''):empty('search','No food matches these filters','Try a wider distance or another category.',`<button class="btn sec sm" data-a="clearf">Clear filters</button>`)}`}
+function overlay(){if(S.sheet==='reserve'){const i=it();return `<div class="ov" data-a="closesheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rsT"><div class="grab"></div><h2 class="t" id="rsT" style="font:600 1.4em Fraunces,Georgia,serif;margin:0">Reserve ${i.qty} ${i.unit} of ${esc(i.name)}?</h2>
+<div class="card">${[['clock',`Collect before ${t12(i.until)}`,dur(i.until-S.clock)],['pin',`${esc(i.donor)}, ${i.area}`,`${i.d} km away`],['box',`About ${i.meals} meals`,STORE[i.storage]]].map(([n,a,b])=>`<div class="row"><span class="ni">${ic(n,20)}</span><div><b>${a}</b><p class="k">${b}</p></div></div>`).join('')}</div>
+<p class="k">Other NGOs won’t see this listing while you hold it. If your plans change, cancel so the food can go to someone else.</p><button class="btn" data-a="doreserve">Confirm reservation</button><button class="btn sec" data-a="closesheet">Not now</button></div></div>`}
+if(S.sheet==='filters'){const f=S.fp,ch=(a,list,cur)=>list.map(([v,l])=>`<button class="chip${cur===v?' on':''}" data-a="${a}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');return `<div class="ov" data-a="closesheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fxT"><div class="grab"></div><div class="row"><h2 id="fxT" class="sp" style="font:600 1.4em Fraunces,Georgia,serif;margin:0">Filters</h2><button class="ib" data-a="closesheet" aria-label="Close">${ic('x')}</button></div>
+<div class="f"><div class="row"><label for="fxd" class="lbl sp">Distance</label><b id="distV">Within ${f.dist} km</b></div><input id="fxd" type="range" min="1" max="10" step="1" value="${f.dist}" data-f="fp.dist"><div class="row hint"><span class="sp">1 km</span><span>10 km</span></div></div>
+<div class="f"><span class="lbl" id="fqL">Quantity</span><div class="chips" role="group" aria-labelledby="fqL">${ch('fq',[[0,'Any'],[10,'10+ meals'],[25,'25+ meals'],[50,'50+ meals']],f.qty)}</div></div>
+<div class="f"><span class="lbl" id="fbL">Collect before</span><div class="chips" role="group" aria-labelledby="fbL">${ch('fb',[[60,'Within 1 hour'],[180,'Within 3 hours'],[0,'Today']],f.before)}</div></div>
+<div class="row"><button class="btn tx" data-a="fxreset">Reset</button><button class="btn sp" id="fxShow" data-a="fxapply">${showN(f)}</button></div></div></div>`}
+if(S.sheet==='safety')return `<div class="ov" data-a="closesheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sfT"><div class="grab"></div><div class="row"><h2 id="sfT" class="sp" style="font:600 1.4em Fraunces,Georgia,serif;margin:0">Food safety guidelines</h2><button class="ib" data-a="closesheet" aria-label="Close">${ic('x')}</button></div>
+${[['clock','The 2-hour rule','Cooked food at room temperature should be collected and served within 2 hours of preparation. ShareBite caps room-temperature listings at 2 hours.'],['shield','Keep hot food hot','Hot-held food must stay above 60 °C until pickup. ShareBite allows up to 4 hours.'],['leaf','Keep cold food cold','Refrigerated food must stay below 5 °C, in a cool box during transport.'],['box','Pack and label','Use clean, covered containers. Label common allergens such as nuts, dairy, eggs and gluten.'],['alert','Never donate','Food from customers’ plates, anything reheated more than once, or food past its safe time.']].map(([n,t,d])=>`<div class="row" style="align-items:flex-start"><span class="ni">${ic(n,20)}</span><div><b>${t}</b><p class="k">${d}</p></div></div>`).join('')}
+<p class="hint">Based on USDA Food Safety and Inspection Service guidance and the WHO Five Keys to Safer Food. Local food authority rules apply.</p></div></div>`;
+if(S.dlg){const d=S.dlg;return `<div class="ov c"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dgT" aria-describedby="dgD"><h2 id="dgT" style="font:600 1.3em Fraunces,Georgia,serif;margin:0">${d.t}</h2><p class="k" id="dgD">${d.d}</p><button class="btn ${d.danger?'warn':''}" data-a="dlgyes">${d.yl}</button><button class="btn ${d.keep?'':'sec'}" data-a="dlgno">${d.nl||'Keep it'}</button></div></div>`}return ''}
+
+/* ---------- panel ---------- */
+const JUMP=[['splash','Splash'],['onboarding','Onboarding'],['login','Login'],['register','Register + role'],['verify','Verification'],['donor-home','Donor home'],['create','Create donation'],['match','Match results'],['ngo-home','NGO home'],['explore','Explore food'],['detail','Food details'],['reserve','Reserve (sheet)'],['schedule','Pickup scheduling'],['volunteer-home','Volunteer tasks'],['tracking','Tracking'],['qr','QR pickup'],['notifications','Notifications'],['impact','Impact'],['profile','Profile + history'],['settings','Settings'],['safety','Food safety'],['login-error','Login error'],['discard','Discard dialog'],['filters','Explore filters'],['explore-empty','No results']];
+function panel(){const h=it('hero'),st=h?h.status:'';const ord=['available','reserved','scheduled','accepted','picked','delivered'];const at=h?ord.indexOf(st):-1,off=h&&h.offered.includes('hope');
+const steps=[['Donor posts 40 chicken sandwiches',!!h],['Donor notifies Hope Table (best match)',off],['NGO reserves the food',at>=1],['NGO schedules a 9:15 PM pickup with Hamza',at>=2],['Volunteer accepts the task',at>=3],['Volunteer scans the donor’s QR code',at>=4],['Food delivered, impact updates',at>=5]];
+$('#panel').innerHTML=`<div class="row" style="display:flex;gap:12px;align-items:center">${logo(48)}<div><h1>ShareBite</h1><p>Interactive prototype · HCI semester project</p></div></div>
+<div class="pb"><h3>View the app as</h3><div class="prole">${[['donor','Donor'],['ngo','NGO'],['volunteer','Volunteer']].map(([r,l])=>`<button class="${S.role===r?'on':''}" data-a="role" data-v="${r}" aria-pressed="${S.role===r}">${l}</button>`).join('')}</div></div>
+<div class="pb"><h3>Demo scenario (3–5 minutes)</h3><ol class="steps">${steps.map(([t,d])=>`<li class="${d?'done':''}">${t}</li>`).join('')}</ol><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="pbtn" data-a="reset">Reset demo</button><button class="pbtn" data-a="startdemo">Start at donor home</button></div></div>
+<div class="pb clock"><span>Demo time</span><b>${t12(S.clock)}</b><button class="pbtn" data-a="tick">+15 min</button><p style="flex-basis:100%;font-size:14px">Move time forward to watch unsafe listings expire automatically.</p></div>
+<div class="pb"><h3>Jump to a screen</h3><div class="jump">${JUMP.map(([k,l])=>`<button data-a="jump" data-v="${k}">${l}</button>`).join('')}</div></div>
+<p style="font-size:14px">Team: Safa Fazal · Iraj Aziz · Khadija Dastgir. All people, businesses and numbers in this prototype are fictional sample data.</p>`}
+
+/* ---------- render & state ---------- */
+function snap(){window.claude?.hot?.snapshot?.(()=>({...S,draft:{...S.draft,photo:''},items:S.items.map(i=>({...i,photo:''}))}))}
+function render(){sweep();document.getElementById('app').style.setProperty('--sc',S.sc);$('#view').innerHTML=(SCR[S.scr]||SCR[HOME[S.role]])()+overlay();if(!document.body.classList.contains('shot'))panel();snap()}
+let tt;function toast(t){const e=$('#toast');e.innerHTML=ic('check',20)+'<span>'+esc(t)+'</span>';e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
+const nav=v=>{S.stack=[];S.scr=v;S.sheet=null;S.dlg=null;$('#view').scrollTop=0};
+const go=v=>{S.stack.push(S.scr);S.scr=v;S.sheet=null};
+const setRole=r=>{S.role=r;nav(HOME[r])};
+const setP=(p,v)=>{const k=p.split('.');let o=S;while(k.length>1)o=o[k.shift()];o[k[0]]=v};
+function stage(name){S=fresh();const cfg={splash:['donor',''],onboarding:['donor',''],login:['donor',''],register:['donor',''],verify:['donor',''],'donor-home':['donor',''],create:['donor',''],match:['donor','posted'],'ngo-home':['ngo','offered'],explore:['ngo','offered'],detail:['ngo','offered'],reserve:['ngo','offered'],schedule:['ngo','reserved'],'volunteer-home':['volunteer','scheduled'],tracking:['volunteer','accepted'],qr:['donor','accepted'],notifications:['ngo','scheduled'],impact:['donor',''],'login-error':['donor',''],discard:['donor',''],filters:['ngo','offered'],'explore-empty':['ngo','offered'],profile:['donor',''],settings:['donor',''],safety:['donor','']}[name]||['donor',''];
+const seq=['posted','offered','reserved','scheduled','accepted','picked','delivered'],n=seq.indexOf(cfg[1]);
+if(n>=0){S.draft={...blankDraft(),name:'Chicken sandwiches',qty:40,prep:'20:30',until:'22:30',ack:true,note:'Side door on Main Boulevard. Ask for Bilal.'};publish();S.draft=blankDraft()}
+if(n>=1)notify('hope');if(n>=2)reserve('hero');if(n>=3)schedule('hero',21*60+15,'hamza');if(n>=4)accept('hero');if(n>=5)pickup('hero');if(n>=6)deliver('hero');
+S.role=cfg[0];S.sel='hero';S.scr=name;S.stack=[HOME[cfg[0]]];
+if(name==='create')S.draft={...blankDraft(),name:'Chicken sandwiches',qty:40,prep:'20:30',until:'22:30',note:'Side door on Main Boulevard. Ask for Bilal.'};
+if(name==='register')S.reg={role:'donor',step:1};
+if(name==='verify')S.reg.role='ngo';
+if(name==='reserve'){S.scr='detail';S.sheet='reserve'}
+if(name==='schedule'){S.slot=21*60+15;S.vol='hamza'}
+if(name==='settings'){S.scr='profile';S.ptab='settings'}
+if(name==='safety'){S.scr='create';S.sheet='safety';S.draft={...blankDraft(),name:'Chicken sandwiches',qty:40}}
+if(name==='login-error'){S.scr='login';S.lf={email:'usman@crumbco.com',pw:'password12',show:false};S.lerr={all:'Email or password is incorrect.'}}
+if(name==='discard'){S.scr='create';S.draft={...blankDraft(),name:'Chicken sandwiches',qty:40};S.dlg={...DISCARD}}
+if(name==='filters'){S.scr='explore';S.sheet='filters'}
+if(name==='explore-empty'){S.scr='explore';S.fx={...FX0,before:60}}
+const seen={};S.notes.forEach(x=>{if(seen[x.role])x.read=true;seen[x.role]=1})}
+function vLogin(){const l=S.lf,e={};if(!/^\S+@\S+\.\S+$/.test(l.email))e.email='Enter a valid email address, e.g. name@example.com.';if(l.pw.length<8)e.pw='Password must be at least 8 characters.';
+if(!e.email&&!e.pw){const r=Object.keys(ME).find(k=>ME[k].email===l.email.trim().toLowerCase());if(!r)e.all='Email or password is incorrect.';else return r}S.lerr=e;return null}
+function vReg(){const f=S.rf,e={};if(f.name.trim().length<2)e.name='Enter your full name.';if(S.reg.role!=='volunteer'&&f.org.trim().length<2)e.org='Enter the name of your business or organisation.';
+if(!/^(\+92|0)3\d{9}$/.test(f.phone.replace(/[\s-]/g,'')))e.phone='Enter a Pakistani mobile number, e.g. 0300 1234567.';if(!/^\S+@\S+\.\S+$/.test(f.email))e.email='Enter a valid email address.';
+if(f.pw.length<8||!/\d/.test(f.pw))e.pw='Use at least 8 characters, including a number.';if(!f.ack)e.ack='Please accept the terms to continue.';S.rerr=e;return !Object.keys(e).length}
+function vCreate(){const d=S.draft,e={},now=S.clock;if(d.name.trim().length<3)e.name='Enter the food name (at least 3 characters).';if(!(+d.qty>=1))e.qty='Quantity must be at least 1.';
+const prep=toMin(d.prep);if(!d.prep)e.prep='Enter when the food was prepared.';else if(prep>now)e.prep='Preparation time can’t be in the future.';
+if(!d.until)e.until='Enter a safe-until time.';else{let u=toMin(d.until);if(u<prep)u+=1440;if(u-prep>CAP[d.storage])e.until=`Too long for ${SHORT[d.storage].toLowerCase()} food. Latest is ${t12(prep+CAP[d.storage])}.`;else if(u<now+45)e.until='Less than 45 minutes left: an NGO can’t collect this safely in time.'}
+if(!d.ack)e.ack='Please confirm the food safety declaration.';return e}
+const A={
+nav:v=>nav(v),go:v=>go(v),back:()=>{if(S.scr==='register'&&S.reg.step===2){S.reg.step=1;S.stack.pop();return}S.scr=S.stack.pop()||(['register','verify'].includes(S.scr)?'login':HOME[S.role]);S.sheet=null},
+open:v=>{S.sel=v;go('detail')},track:v=>{S.sel=v;go('tracking')},
+role:v=>{setRole(v);S.pend=false},jump:v=>{stage(v)},reset:()=>{S=fresh();toast('Demo reset')},startdemo:()=>{S=fresh();setRole('donor')},
+tick:()=>{S.clock+=15;toast('Demo time moved to '+t12(S.clock))},
+onb:()=>{S.onb=Math.min(2,S.onb+1)},showpw:()=>{S.lf.show=!S.lf.show},
+demo:v=>{S.pend=false;S.lerr={};setRole(v);toast('Signed in as '+ME[v].name)},
+regrole:v=>{S.reg.role=v},regnext:()=>{S.reg.step=2;S.stack.push('register')},
+vsub:()=>{if(!S.vf.file){S.vf.err='Choose a document to upload.';return}S.vf.err='';S.vf.sub=true;toast('Documents submitted for review')},
+vdone:()=>{S.pend=true;setRole(S.reg.role||'donor')},
+vrm:()=>{S.vf.file='';S.vf.err=''},
+forgot:()=>{const m=S.lf.email.trim();if(!/^\S+@\S+\.\S+$/.test(m)){S.lerr={email:'Enter your email first, then tap Forgot password.'};return}S.lerr={};toast('Password reset link sent to '+m+' (prototype)')},
+closecreate:()=>{const d=S.draft;if(d.name.trim()||d.note.trim()||d.photo)S.dlg={...DISCARD};else nav('donor-home')},
+openfx:()=>{S.fp={...S.fx};S.sheet='filters'},fq:v=>{S.fp.qty=+v},fb:v=>{S.fp.before=+v},fxreset:()=>{S.fp={...FX0}},fxapply:()=>{S.fx={...S.fp};S.sheet=null},
+cat:v=>{S.draft.cat=v},store:v=>{S.draft.storage=v;if(!S.draft.ut)S.draft.until=hhmm(toMin(S.draft.prep)+CAP[v])},
+repeat:()=>{const l=S.items.find(i=>i.mine&&i.status==='delivered');S.draft={...blankDraft(),name:l.name,cat:l.cat,qty:l.qty,unit:l.unit,storage:l.storage};go('create');toast('Details copied from your last donation. Check the quantity and times.')},
+publish:()=>{if(S.pend){toast('Donating unlocks after verification');return}S.errs=vCreate();if(Object.keys(S.errs).length){$('#view .bd')&&($('#view .bd').scrollTop=0);return}publish();S.draft=blankDraft();S.errs={};S.stack=['donor-home'];S.scr='match';toast('Donation published')},
+notify:v=>{notify(v);toast(ngoN(v)+' notified')},
+sheet:v=>{S.sheet=v},closesheet:(v,el,e)=>{if(e.target===el||el.tagName==='BUTTON')S.sheet=null;else return false},
+doreserve:()=>{reserve();S.sheet=null;S.slot=null;S.vol=null;go('schedule');toast('Reserved. Now choose a pickup time.')},
+slot:v=>{S.slot=+v},vol:v=>{S.vol=v},
+dosched:()=>{schedule(S.sel,S.slot,S.vol);S.stack=[HOME[S.role]];S.scr='tracking';toast('Pickup scheduled for '+t12(S.slot))},
+accept:v=>{if(S.pend){toast('Accepting pickups unlocks after verification');return}S.sel=v;accept(v);if(S.scr!=='tracking')go('tracking');toast('Task accepted. The donor has been told you’re on the way.')},
+scan:()=>{pickup();S.scanErr='';toast('QR verified. Pickup confirmed.')},
+codeok:()=>{if(S.code.replace(/\s/g,'')!==CODE){S.scanErr='This code doesn’t match. Check it with the donor and try again.';return}S.scanErr='';S.code='';pickup();toast('Code verified. Pickup confirmed.')},
+deliver:()=>{deliver();toast('Delivered! Impact updated.')},
+askcancel:()=>{S.dlg={t:'Cancel this reservation?',d:'The food will become visible to other NGOs again. The donor will be notified.',yl:'Yes, cancel reservation',nl:'Keep reservation',danger:true,act:'cancel'}},
+askout:()=>{S.dlg={t:'Log out of ShareBite?',d:'You’ll stop receiving pickup and match alerts on this device until you sign in again.',yl:'Log out',nl:'Stay signed in',danger:true,act:'out'}},
+dlgyes:()=>{const a=S.dlg.act;S.dlg=null;if(a==='cancel'){cancelRes(S.sel);toast('Reservation cancelled')}if(a==='out'){S.lf={email:'',pw:'',show:false};nav('login')}if(a==='discard'){S.draft=blankDraft();S.errs={};nav('donor-home')}},
+dlgno:()=>{S.dlg=null},
+safety:()=>{S.sheet='safety'},filter:v=>{S.filter=v},sort:v=>{S.sort=v},clearf:()=>{S.filter='All';S.q='';S.fx={...FX0}},
+ptab:v=>{S.ptab=v},scale:v=>{S.sc=+v},
+readall:()=>{S.notes.forEach(n=>{if(n.role===S.role)n.read=true})},
+opennote:v=>{const n=S.notes[+v];n.read=true;if(n.id)S.sel=n.id;if(n.to==='detail'||n.to==='tracking'){if(n.to==='tracking'&&!it(n.id))return;go(n.to)}else nav(n.to)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(!f)return;if(b.tagName==='A'&&b.href)return;if(f(b.dataset.v,b,e)===false)return;e.preventDefault();render()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='loginF'){const r=vLogin();if(r){S.pend=false;S.lerr={};setRole(r);toast('Welcome back, '+ME[r].first)}render()}
+if(e.target.id==='regF'){if(vReg()){S.stack.push(S.scr);S.scr='verify';S.vf={file:'',code:'',sub:false,err:''}}render()}});
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f||t.type==='file')return;const v=t.type==='checkbox'?t.checked:t.value;setP(f,v);
+if(f==='draft.qty'||f==='draft.unit'){const h=$('#mealHint');if(h)h.textContent=mealTxt()}if(f==='draft.until')S.draft.ut=true;if(f==='q'){const l=$('#list');if(l)l.innerHTML=exploreList()}if(f==='fp.dist'){S.fp.dist=+v;$('#distV').textContent=`Within ${v} km`;$('#fxShow').textContent=showN(S.fp)}snap()});
+document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
+if(t.type==='file'){const file=t.files[0];if(!file)return;if(f==='draft.photo'){if(!file.type.startsWith('image/')){toast('Please choose an image file');return}S.draft.photo=URL.createObjectURL(file)}else{if(file.size>10*1024*1024){S.vf.err='This file is larger than 10 MB.';render();return}S.vf.file=file.name;S.vf.err=''}render();return}
+if(f==='draft.prep'){if(!S.draft.ut)S.draft.until=hhmm(toMin(S.draft.prep)+CAP[S.draft.storage]);render()}
+if(f==='avail')render()});
+const route=()=>{const h=location.hash.slice(1);if(h.startsWith('shot-')){document.body.classList.add('shot');stage(h.slice(5))}else if(h&&JUMP.some(j=>j[0]===h))stage(h);render()};
+addEventListener('hashchange',route);
+const start=d=>{if(d&&d.items&&!location.hash)S={...fresh(),...d};route()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
